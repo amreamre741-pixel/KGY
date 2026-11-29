@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SHAHI MARKET — متجر إلكتروني • توصيل 69 ولاية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080a0f;
+      --surface: #111520;
+      --surface2: #181d2c;
+      --border: rgba(212, 175, 55, 0.22);
+      --border-strong: rgba(245, 208, 97, 0.55);
+      --gold: #f5d061;
+      --gold-deep: #c99725;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 70px;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Top Announcement Bar */
+    .announce {
+      background: linear-gradient(90deg, #b8860b, #f5d061, #b8860b);
+      color: #090b10;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 8px 12px;
+      letter-spacing: 0.2px;
+    }
+
+    /* Sticky Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 10, 15, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .nav-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f5d061, #a67614);
+      color: #090b10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      box-shadow: 0 4px 18px rgba(245, 208, 97, 0.28);
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fff6d6, #f5d061);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+    .brand-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .pill-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .pill-btn.gold {
+      background: linear-gradient(135deg, #f5d061, #c99725);
+      color: #090b10;
+      border: none;
+      font-weight: 900;
+    }
+
+    /* Hero Banner */
+    .hero {
+      max-width: 1120px;
+      margin: 18px auto 12px;
+      padding: 0 16px;
+    }
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      padding: 28px 22px;
+      background: radial-gradient(circle at top left, rgba(245, 208, 97, 0.2), transparent 55%),
+                  linear-gradient(145deg, #121725, #0a0d14);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hero-badge {
+      align-self: flex-start;
+      background: rgba(245, 208, 97, 0.14);
+      border: 1px solid rgba(245, 208, 97, 0.4);
+      color: var(--gold);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .hero h1 {
+      font-size: clamp(22px, 4vw, 34px);
+      font-weight: 900;
+      line-height: 1.3;
+    }
+    .hero h1 span { color: var(--gold); }
+    .hero p { color: var(--muted); font-size: 13.5px; max-width: 620px; line-height: 1.7; }
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .trust-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Search & Categories */
+    .controls {
+      max-width: 1120px;
+      margin: 16px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .search-box {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--gold); }
+    .cats {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      white-space: nowrap;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: linear-gradient(135deg, #f5d061, #c99725);
+      color: #090b10;
+      border-color: transparent;
+      font-weight: 900;
+    }
+
+    /* Product Grid */
+    .grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--border-strong); }
+    .card-img-wrap {
+      position: relative;
+      height: 220px;
+      background: #0d1018;
+      overflow: hidden;
+    }
+    .card-img { width: 100%; height: 100%; object-fit: cover; }
+    .tag-discount {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .tag-stock {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(8, 10, 15, 0.8);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .card-cat { font-size: 11px; color: var(--gold); font-weight: 700; }
+    .card-title { font-size: 15px; font-weight: 800; line-height: 1.4; }
+    .card-desc { font-size: 12px; color: var(--muted); line-height: 1.5; flex: 1; }
+    .price-row { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+    .price-now { font-size: 19px; font-weight: 900; color: var(--gold); }
+    .price-old { font-size: 12.5px; color: var(--muted); text-decoration: line-through; }
+    .buy-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 11px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #f5d061, #c99725);
+      color: #090b10;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* Modals */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 80;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .backdrop.open { display: flex; }
+    @media (min-width: 640px) { .backdrop { align-items: center; } }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 20px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-head h2 { font-size: 17px; font-weight: 900; color: var(--gold); }
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .input, .select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--gold); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .deliv-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .deliv-card {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      cursor: pointer;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .deliv-card.active {
+      border-color: var(--gold);
+      background: rgba(245, 208, 97, 0.14);
+      color: var(--gold);
+    }
+    .qty-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .qty-btns { display: flex; align-items: center; gap: 12px; }
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--gold);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .summary-box {
+      background: rgba(245, 208, 97, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 12px 0;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sum-line { display: flex; justify-content: space-between; }
+    .sum-total {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 4px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+    .wa-btn {
+      background: #16a34a;
+      color: #fff;
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1120px;
+      margin: 36px auto 0;
+      padding: 20px 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+    .order-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+    }
+  </style>
+</head>
+<body>
+  <div class="announce">🚚 توصيل سريع لـ 69 ولاية عبر كامل الجزائر 🇩🇿 • الدفع عند الاستلام + المعاينة قبل الدفع ✅</div>
+
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <div class="brand-icon">👑</div>
+        <div>
+          <div class="brand-title">SHAHI MARKET</div>
+          <div class="brand-sub">المتجر الرسمي • 69 ولاية</div>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button class="pill-btn" onclick="openSellerModal()">🔐 لوحة التاجر (<span id="orderCountBadge">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-card">
+      <span class="hero-badge">👑 متجر SHAHI MARKET الرسمي</span>
+      <h1>منتجات أصلية بجودة عالية وتوصيل إلى <span>69 ولاية جزائرية</span> 🇩🇿</h1>
+      <p>اطلب بكل راحة وأمان في أقل من 30 ثانية بدون بطاقة بنكية — تخلص غير كي يوصلك طلبك لباب الدار أو المكتب وتعاينو بنفسك!</p>
+      <div class="trust-row">
+        <span class="trust-chip">🚚 توصيل 69 ولاية</span>
+        <span class="trust-chip">💵 الدفع عند الاستلام</span>
+        <span class="trust-chip">✅ المعاينة قبل الدفع</span>
+        <span class="trust-chip">⚡ تأكيد فوري للطلب</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <input id="searchInput" class="search-box" type="search" placeholder="🔍 ابحث عن منتج (ساعة، سماعات، عطر، إكسسوارات...)" oninput="renderProducts()" />
+    <div class="cats" id="catsBar"></div>
+  </section>
+
+  <main class="grid" id="productsGrid"></main>
+
+  <footer>
+    <div>© 2026 <strong style="color:var(--gold)">SHAHI MARKET</strong> — التجارة الإلكترونية في الجزائر (69 ولاية) 🇩🇿</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="pill-btn" onclick="openSellerModal()">⚙️ إدارة المنتجات والطلبيات</button>
+    </div>
+  </footer>
+
+  <!-- COD Checkout Modal -->
+  <div class="backdrop" id="orderBackdrop" onclick="if(event.target===this) closeOrderModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>🛒 إتمام الطلب (الدفع عند الاستلام)</h2>
+        <button class="close-btn" onclick="closeOrderModal()">✕</button>
+      </div>
+      <div id="orderProductHeader" style="display:flex;gap:12px;align-items:center;background:var(--surface2);padding:10px;border-radius:14px;margin-bottom:14px;border:1px solid var(--border)"></div>
+
+      <form id="orderForm" onsubmit="submitOrder(event)">
+        <div class="row-2">
+          <div class="field">
+            <label>الاسم الكامل *</label>
+            <input id="cName" class="input" required placeholder="مثال: أمين بن علي" />
+          </div>
+          <div class="field">
+            <label>رقم الهاتف (05/06/07) *</label>
+            <input id="cPhone" class="input" type="tel" required placeholder="0550 00 00 00" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>الولاية (69 ولاية) *</label>
+            <select id="cWilaya" class="select" required onchange="updateOrderSummary()"></select>
+          </div>
+          <div class="field">
+            <label>البلدية / العنوان *</label>
+            <input id="cCommune" class="input" required placeholder="اسم البلدية أو الحي" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>طريقة التوصيل</label>
+          <div class="deliv-opts">
+            <div id="delivHome" class="deliv-card active" onclick="setDeliveryType('home')">🏠 لباب المنزل<div id="feeHomeLabel" style="font-size:11px;margin-top:3px"></div></div>
+            <div id="delivDesk" class="deliv-card" onclick="setDeliveryType('desk')">🏢 للمكتب (Stop Desk)<div id="feeDeskLabel" style="font-size:11px;margin-top:3px"></div></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="qty-bar">
+            <span style="font-size:13px;font-weight:700">الكمية (خصم 10% عند طلب 2 أو أكثر 🔥)</span>
+            <div class="qty-btns">
+              <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
+              <strong id="qtyVal" style="font-size:16px">1</strong>
+              <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-box" id="orderSummary"></div>
+
+        <button type="submit" class="buy-btn" style="padding:13px;font-size:15px">✅ تأكيد الطلب الآن — الدفع عند الاستلام</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="backdrop" id="successBackdrop" onclick="if(event.target===this) closeSuccessModal()">
+    <div class="modal" style="text-align:center">
+      <div style="font-size:48px;margin-bottom:8px">🎉</div>
+      <h2 style="color:var(--gold);margin-bottom:8px">تم تسجيل طلبك بنجاح!</h2>
+      <p id="successMsg" style="color:var(--muted);font-size:13.5px;line-height:1.7;margin-bottom:14px"></p>
+      <button class="wa-btn" id="waConfirmBtn">📲 إرسال الطلب عبر واتساب للتأكيد الفوري</button>
+      <button class="pill-btn" style="margin-top:10px;width:100%;justify-content:center" onclick="closeSuccessModal()">العودة للمتجر</button>
+    </div>
+  </div>
+
+  <!-- Seller Dashboard Modal -->
+  <div class="backdrop" id="sellerBackdrop" onclick="if(event.target===this) closeSellerModal()">
+    <div class="modal" style="max-width:640px">
+      <div class="modal-head">
+        <h2>👑 لوحة تحكم التاجر — Shahi Market</h2>
+        <button class="close-btn" onclick="closeSellerModal()">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <button class="pill-btn gold" onclick="setSellerTab('orders')">📦 الطلبيات (<span id="sellerOrderCnt">0</span>)</button>
+        <button class="pill-btn" onclick="setSellerTab('products')">➕ إضافة منتج</button>
+        <button class="pill-btn" onclick="setSellerTab('settings')">⚙️ إعدادات واتساب</button>
+      </div>
+      <div id="sellerBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // Complete official 69 Algerian Wilayas (2026 Law 26-06: 01-58 + 59-69)
+    const WILAYAS_69 = [
+      { code: "01", name: "أدرار", home: 1100, desk: 750 },
+      { code: "02", name: "الشلف", home: 650, desk: 450 },
+      { code: "03", name: "الأغواط", home: 850, desk: 550 },
+      { code: "04", name: "أم البواقي", home: 700, desk: 450 },
+      { code: "05", name: "باتنة", home: 700, desk: 450 },
+      { code: "06", name: "بجاية", home: 650, desk: 450 },
+      { code: "07", name: "بسكرة", home: 800, desk: 500 },
+      { code: "08", name: "بشار", home: 1000, desk: 650 },
+      { code: "09", name: "البليدة", home: 500, desk: 350 },
+      { code: "10", name: "البويرة", home: 600, desk: 400 },
+      { code: "11", name: "تمنراست", home: 1400, desk: 950 },
+      { code: "12", name: "تبسة", home: 750, desk: 500 },
+      { code: "13", name: "تلمسان", home: 750, desk: 500 },
+      { code: "14", name: "تيارت", home: 750, desk: 500 },
+      { code: "15", name: "تيزي وزو", home: 600, desk: 400 },
+      { code: "16", name: "الجزائر العاصمة", home: 400, desk: 300 },
+      { code: "17", name: "الجلفة", home: 800, desk: 500 },
+      { code: "18", name: "جيجل", home: 650, desk: 450 },
+      { code: "19", name: "سطيف", home: 650, desk: 450 },
+      { code: "20", name: "سعيدة", home: 750, desk: 500 },
+      { code: "21", name: "سكيكدة", home: 700, desk: 450 },
+      { code: "22", name: "سيدي بلعباس", home: 700, desk: 450 },
+      { code: "23", name: "عنابة", home: 700, desk: 450 },
+      { code: "24", name: "قالمة", home: 700, desk: 450 },
+      { code: "25", name: "قسنطينة", home: 650, desk: 450 },
+      { code: "26", name: "المدية", home: 600, desk: 400 },
+      { code: "27", name: "مستغانم", home: 700, desk: 450 },
+      { code: "28", name: "المسيلة", home: 750, desk: 500 },
+      { code: "29", name: "معسكر", home: 700, desk: 450 },
+      { code: "30", name: "ورقلة", home: 950, desk: 650 },
+      { code: "31", name: "وهران", home: 650, desk: 450 },
+      { code: "32", name: "البيض", home: 900, desk: 600 },
+      { code: "33", name: "إليزي", home: 1400, desk: 950 },
+      { code: "34", name: "برج بوعريريج", home: 650, desk: 450 },
+      { code: "35", name: "بومرداس", home: 500, desk: 350 },
+      { code: "36", name: "الطارف", home: 750, desk: 500 },
+      { code: "37", name: "تندوف", home: 1400, desk: 950 },
+      { code: "38", name: "تيسمسيلت", home: 750, desk: 500 },
+      { code: "39", name: "الوادي", home: 900, desk: 600 },
+      { code: "40", name: "خنشلة", home: 750, desk: 500 },
+      { code: "41", name: "سوق أهراس", home: 750, desk: 500 },
+      { code: "42", name: "تيبازة", home: 500, desk: 350 },
+      { code: "43", name: "ميلة", home: 700, desk: 450 },
+      { code: "44", name: "عين الدفلى", home: 650, desk: 450 },
+      { code: "45", name: "النعامة", home: 900, desk: 600 },
+      { code: "46", name: "عين تموشنت", home: 700, desk: 450 },
+      { code: "47", name: "غرداية", home: 900, desk: 600 },
+      { code: "48", name: "غليزان", home: 700, desk: 450 },
+      { code: "49", name: "تيميمون", home: 1150, desk: 800 },
+      { code: "50", name: "برج باجي مختار", home: 1450, desk: 1000 },
+      { code: "51", name: "أولاد جلال", home: 850, desk: 550 },
+      { code: "52", name: "بني عباس", home: 1100, desk: 750 },
+      { code: "53", name: "إن صالح", home: 1300, desk: 900 },
+      { code: "54", name: "إن قزام", home: 1450, desk: 1000 },
+      { code: "55", name: "تقرت", home: 900, desk: 600 },
+      { code: "56", name: "جانت", home: 1450, desk: 1000 },
+      { code: "57", name: "المغير", home: 900, desk: 600 },
+      { code: "58", name: "المنيعة", home: 1000, desk: 700 },
+      { code: "59", name: "أفلو", home: 850, desk: 550 },
+      { code: "60", name: "بريكة", home: 750, desk: 500 },
+      { code: "61", name: "القنطرة", home: 800, desk: 500 },
+      { code: "62", name: "بئر العاتر", home: 800, desk: 550 },
+      { code: "63", name: "العريشة", home: 850, desk: 550 },
+      { code: "64", name: "قصر الشلالة", home: 800, desk: 500 },
+      { code: "65", name: "عين وسارة", home: 750, desk: 500 },
+      { code: "66", name: "مسعد", home: 850, desk: 550 },
+      { code: "67", name: "قصر البخاري", home: 700, desk: 450 },
+      { code: "68", name: "بوسعادة", home: 750, desk: 500 },
+      { code: "69", name: "الأبيض سيدي الشيخ", home: 950, desk: 650 }
+    ];
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: "p1",
+        title: "ساعة ذكية Ultra Pro Max (مقاومة للماء + 2 أساور)",
+        category: "ساعات",
+        price: 4900,
+        oldPrice: 6800,
+        stock: 9,
+        image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=85",
+        desc: "شاشة AMOLED عالية الدقة، تدعم المكالمات والإشعارات باللغة العربية وبطارية تدوم 5 أيام."
+      },
+      {
+        id: "p2",
+        title: "سماعات بلوتوث Pro عازلة للضوضاء (ANC)",
+        category: "إلكترونيات",
+        price: 3200,
+        oldPrice: 4500,
+        stock: 14,
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=85",
+        desc: "صوت نقي جداً مع عزل ضوضاء حقيقي وعلبة شحن سريعة تدوم حتى 24 ساعة."
+      },
+      {
+        id: "p3",
+        title: "عطر ملكي فاخر Oud Gold 100ml (ثبات 24 ساعة)",
+        category: "عطور",
+        price: 3800,
+        oldPrice: 5200,
+        stock: 6,
+        image: "https://images.unsplash.com/photo-1541643600914-78b084683601?w=800&q=85",
+        desc: "مزيج راقٍ من العود والعنبر والفانيليا — مثالي للمناسبات أو كهدية فاخرة."
+      },
+      {
+        id: "p4",
+        title: "محفظة جلدية رجالية فاخرة مضادة للسرقة (RFID)",
+        category: "إكسسوارات",
+        price: 2400,
+        oldPrice: 3400,
+        stock: 12,
+        image: "https://images.unsplash.com/photo-1627123424574-724758594e93?w=800&q=85",
+        desc: "تصميم نحيف وأنيق بسعة للبطاقات والنقود الورقية، جودة عالية تدوم طويلاً."
+      }
+    ];
+
+    const STORE_KEY = "shahi_market_store_v1";
+    let store = {
+      whatsapp: "213550000000",
+      products: DEFAULT_PRODUCTS,
+      orders: []
+    };
+    try {
+      const saved = localStorage.getItem(STORE_KEY);
+      if (saved) store = { ...store, ...JSON.parse(saved) };
+    } catch {}
+
+    function saveStore() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {}
+      document.getElementById("orderCountBadge").textContent = store.orders.length;
+    }
+
+    let activeCat = "الكل";
+    let selectedProduct = null;
+    let deliveryType = "home";
+    let qty = 1;
+    let sellerTab = "orders";
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("fr-DZ") + " دج";
+    }
+
+    function renderCats() {
+      const cats = ["الكل", ...new Set(store.products.map(p => p.category))];
+      document.getElementById("catsBar").innerHTML = cats.map(c =>
+        `<button class="cat-btn ${activeCat === c ? "active" : ""}" onclick="setCat('${c}')">${c}</button>`
+      ).join("");
+    }
+
+    window.setCat = (c) => { activeCat = c; renderCats(); renderProducts(); };
+
+    function renderProducts() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const list = store.products.filter(p => {
+        const matchCat = activeCat === "الكل" || p.category === activeCat;
+        const matchQ = !q || p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      const grid = document.getElementById("productsGrid");
+      if (list.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">لا توجد منتجات مطابقة حالياً.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => {
+        const disc = p.oldPrice > p.price ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
+        return `
+          <article class="card">
+            <div class="card-img-wrap">
+              <img class="card-img" src="${p.image}" alt="${p.title}" loading="lazy" />
+              ${disc > 0 ? `<span class="tag-discount">-${disc}% 🔥</span>` : ""}
+              <span class="tag-stock">متبقي ${p.stock} قطع</span>
+            </div>
+            <div class="card-body">
+              <span class="card-cat">${p.category}</span>
+              <h3 class="card-title">${p.title}</h3>
+              <p class="card-desc">${p.desc}</p>
+              <div class="price-row">
+                <span class="price-now">${fmt(p.price)}</span>
+                ${p.oldPrice > p.price ? `<span class="price-old">${fmt(p.oldPrice)}</span>` : ""}
+              </div>
+              <button class="buy-btn" onclick="openOrderModal('${p.id}')">🛒 اطلب الآن (الدفع عند الاستلام)</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function initWilayas() {
+      const sel = document.getElementById("cWilaya");
+      sel.innerHTML = WILAYAS_69.map(w => `<option value="${w.code}">${w.code} - ${w.name}</option>`).join("");
+      sel.value = "16";
+    }
+
+    window.openOrderModal = (pid) => {
+      selectedProduct = store.products.find(p => p.id === pid);
+      if (!selectedProduct) return;
+      qty = 1;
+      deliveryType = "home";
+      document.getElementById("qtyVal").textContent = "1";
+      document.getElementById("delivHome").classList.add("active");
+      document.getElementById("delivDesk").classList.remove("active");
+      document.getElementById("orderProductHeader").innerHTML = `
+        <img src="${selectedProduct.image}" style="width:58px;height:58px;border-radius:10px;object-fit:cover" />
+        <div style="flex:1">
+          <div style="font-weight:800;font-size:13.5px">${selectedProduct.title}</div>
+          <div style="color:var(--gold);font-weight:900;font-size:15px">${fmt(selectedProduct.price)}</div>
+        </div>
+      `;
+      updateOrderSummary();
+      document.getElementById("orderBackdrop").classList.add("open");
+    };
+
+    window.closeOrderModal = () => document.getElementById("orderBackdrop").classList.remove("open");
+
+    window.setDeliveryType = (t) => {
+      deliveryType = t;
+      document.getElementById("delivHome").classList.toggle("active", t === "home");
+      document.getElementById("delivDesk").classList.toggle("active", t === "desk");
+      updateOrderSummary();
+    };
+
+    window.changeQty = (d) => {
+      qty = Math.max(1, Math.min(10, qty + d));
+      document.getElementById("qtyVal").textContent = String(qty);
+      updateOrderSummary();
+    };
+
+    function getOrderCalc() {
+      const wCode = document.getElementById("cWilaya").value;
+      const w = WILAYAS_69.find(x => x.code === wCode) || WILAYAS_69[15];
+      const subtotal = selectedProduct.price * qty;
+      const discount = qty >= 2 ? Math.round(subtotal * 0.1) : 0;
+      const fee = deliveryType === "home" ? w.home : w.desk;
+      const total = subtotal - discount + fee;
+      return { w, subtotal, discount, fee, total };
+    }
+
+    function updateOrderSummary() {
+      if (!selectedProduct) return;
+      const { w, subtotal, discount, fee, total } = getOrderCalc();
+      document.getElementById("feeHomeLabel").textContent = fmt(w.home);
+      document.getElementById("feeDeskLabel").textContent = fmt(w.desk);
+      document.getElementById("orderSummary").innerHTML = `
+        <div class="sum-line"><span>سعر المنتج (${qty}×):</span><strong>${fmt(subtotal)}</strong></div>
+        ${discount > 0 ? `<div class="sum-line" style="color:var(--ok)"><span>خصم الكمية (10%):</span><strong>-${fmt(discount)}</strong></div>` : ""}
+        <div class="sum-line"><span>التوصيل إلى ${w.name} (${deliveryType === "home" ? "المنزل" : "المكتب"}):</span><strong>${fmt(fee)}</strong></div>
+        <div class="sum-line sum-total"><span>الإجمالي عند الاستلام:</span><span>${fmt(total)}</span></div>
+      `;
+    }
+
+    window.submitOrder = (e) => {
+      e.preventDefault();
+      if (!selectedProduct) return;
+      const name = document.getElementById("cName").value.trim();
+      const phone = document.getElementById("cPhone").value.replace(/\s+/g, "");
+      const commune = document.getElementById("cCommune").value.trim();
+      if (!/^0[567]\d{8}$/.test(phone)) {
+        alert("يرجى إدخال رقم هاتف جزائري صحيح مكوّن من 10 أرقام (يبدأ بـ 05 أو 06 أو 07).");
+        return;
+      }
+      const { w, total, fee } = getOrderCalc();
+      const order = {
+        id: "SH-" + String(Date.now()).slice(-6),
+        productTitle: selectedProduct.title,
+        qty,
+        name,
+        phone,
+        wilaya: `${w.code} - ${w.name}`,
+        commune,
+        deliveryType: deliveryType === "home" ? "باب المنزل" : "المكتب (Stop Desk)",
+        fee,
+        total,
+        status: "طلب جديد",
+        date: new Date().toLocaleString("ar-DZ")
+      };
+      store.orders.unshift(order);
+      saveStore();
+      closeOrderModal();
+
+      const waText = encodeURIComponent(
+        `👑 طلب جديد من متجر SHAHI MARKET\n` +
+        `🔖 رقم الطلب: ${order.id}\n` +
+        `🛍️ المنتج: ${order.productTitle} (الكمية: ${order.qty})\n` +
+        `👤 الاسم: ${order.name}\n` +
+        `📞 الهاتف: ${order.phone}\n` +
+        `📍 الولاية: ${order.wilaya} — ${order.commune}\n` +
+        `🚚 التوصيل: ${order.deliveryType}\n` +
+        `💰 الإجمالي عند الاستلام: ${fmt(order.total)}`
+      );
+      document.getElementById("successMsg").innerHTML =
+        `شكراً <strong>${name}</strong>! رقم طلبك هو <strong style="color:var(--gold)">${order.id}</strong>.<br/>الإجمالي عند الاستلام في <strong>${w.name}</strong>: <strong>${fmt(total)}</strong>.`;
+      document.getElementById("waConfirmBtn").onclick = () => {
+        window.open(`https://wa.me/${store.whatsapp.replace(/[^\d]/g, "")}?text=${waText}`, "_blank");
+      };
+      document.getElementById("successBackdrop").classList.add("open");
+      document.getElementById("orderForm").reset();
+      document.getElementById("cWilaya").value = w.code;
+    };
+
+    window.closeSuccessModal = () => document.getElementById("successBackdrop").classList.remove("open");
+
+    // --- Seller Dashboard ---
+    window.openSellerModal = () => {
+      document.getElementById("sellerOrderCnt").textContent = store.orders.length;
+      renderSellerBody();
+      document.getElementById("sellerBackdrop").classList.add("open");
+    };
+    window.closeSellerModal = () => document.getElementById("sellerBackdrop").classList.remove("open");
+    window.setSellerTab = (t) => { sellerTab = t; renderSellerBody(); };
+
+    window.deleteProduct = (id) => {
+      if (!confirm("هل تريد حذف هذا المنتج من المتجر؟")) return;
+      store.products = store.products.filter(p => p.id !== id);
+      saveStore();
+      renderCats();
+      renderProducts();
+      renderSellerBody();
+    };
+
+    window.deleteOrder = (id) => {
+      if (!confirm("حذف هذا الطلب؟")) return;
+      store.orders = store.orders.filter(o => o.id !== id);
+      saveStore();
+      document.getElementById("sellerOrderCnt").textContent = store.orders.length;
+      renderSellerBody();
+    };
+
+    window.addProductSubmit = (e) => {
+      e.preventDefault();
+      const title = document.getElementById("npTitle").value.trim();
+      const category = document.getElementById("npCat").value.trim() || "عام";
+      const price = Number(document.getElementById("npPrice").value);
+      const oldPrice = Number(document.getElementById("npOld").value) || 0;
+      const image = document.getElementById("npImg").value.trim() || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=85";
+      const desc = document.getElementById("npDesc").value.trim();
+      store.products.unshift({ id: "p_" + Date.now(), title, category, price, oldPrice, stock: 15, image, desc });
+      saveStore();
+      renderCats();
+      renderProducts();
+      alert("✅ تم نشر المنتج في متجر Shahi Market!");
+      sellerTab = "orders";
+      renderSellerBody();
+    };
+
+    window.saveWhatsapp = (e) => {
+      e.preventDefault();
+      store.whatsapp = document.getElementById("waInput").value.trim();
+      saveStore();
+      alert("✅ تم حفظ رقم واتساب المتجر بنجاح!");
+    };
+
+    function renderSellerBody() {
+      const box = document.getElementById("sellerBody");
+      if (sellerTab === "orders") {
+        if (store.orders.length === 0) {
+          box.innerHTML = `<div style="text-align:center;padding:28px;color:var(--muted)">لا توجد طلبيات مسجلة بعد — جرّب طلب منتج الآن لتشاهده هنا فوراً! 📦</div>`;
+          return;
+        }
+        box.innerHTML = store.orders.map(o => `
+          <div class="order-item">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="color:var(--gold)">${o.id} · ${o.name}</strong>
+              <span class="status-pill">${o.status}</span>
+            </div>
+            <div>🛍️ ${o.productTitle} (×${o.qty})</div>
+            <div>📞 <a href="tel:${o.phone}" style="color:var(--gold)">${o.phone}</a> · 📍 ${o.wilaya} (${o.commune})</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+              <strong>💰 ${fmt(o.total)} (${o.deliveryType})</strong>
+              <button class="pill-btn" style="padding:4px 10px;font-size:11px;color:#fca5a5" onclick="deleteOrder('${o.id}')">حذف</button>
+            </div>
+          </div>
+        `).join("");
+      } else if (sellerTab === "products") {
+        box.innerHTML = `
+          <form onsubmit="addProductSubmit(event)">
+            <div class="field"><label>اسم المنتج *</label><input id="npTitle" class="input" required placeholder="مثال: ساعة كاسيو أصلية" /></div>
+            <div class="row-2">
+              <div class="field"><label>السعر (دج) *</label><input id="npPrice" type="number" class="input" required placeholder="3500" /></div>
+              <div class="field"><label>السعر قبل التخفيض</label><input id="npOld" type="number" class="input" placeholder="4900" /></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>الفئة</label><input id="npCat" class="input" placeholder="ساعات / إلكترونيات / عطور" /></div>
+              <div class="field"><label>رابط الصورة (URL)</label><input id="npImg" class="input" placeholder="https://..." /></div>
+            </div>
+            <div class="field"><label>وصف مختصر</label><input id="npDesc" class="input" placeholder="أهم مميزات المنتج..." /></div>
+            <button type="submit" class="buy-btn">➕ إضافة المنتج للمتجر الآن</button>
+          </form>
+          <div style="margin-top:16px">
+            <div style="font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:8px">المنتجات الحالية (${store.products.length}):</div>
+            ${store.products.map(p => `
+              <div class="order-item" style="flex-direction:row;justify-content:space-between;align-items:center">
+                <span>${p.title} — <strong style="color:var(--gold)">${fmt(p.price)}</strong></span>
+                <button class="pill-btn" style="padding:4px 10px;font-size:11px;color:#fca5a5" onclick="deleteProduct('${p.id}')">حذف</button>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <form onsubmit="saveWhatsapp(event)">
+            <div class="field">
+              <label>رقم واتساب المتجر (بصيغة دولية بدون + مثل 213550123456)</label>
+              <input id="waInput" class="input" required value="${store.whatsapp}" placeholder="213550123456" />
+            </div>
+            <button type="submit" class="buy-btn">💾 حفظ إعدادات واتساب</button>
+          </form>
+        `;
+      }
+    }
+
+    initWilayas();
+    renderCats();
+    renderProducts();
+    saveStore();
+  </script>
+</body>
+</html>

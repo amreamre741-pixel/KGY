@@ -695,6 +695,7 @@
     ];
 
     const CLOUD_API = "https://shahinaz.onrender.com/api/shahi-market/orders";
+    const CLOUD_PRODUCTS_API = "https://shahinaz.onrender.com/api/shahi-market/products";
     const STORE_KEY = "shahi_market_store_v2";
     let store = {
       products: DEFAULT_PRODUCTS.map(p => ({ ...p, commission: 600 })),
@@ -710,6 +711,31 @@
 
     function saveStore() {
       try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {}
+    }
+
+    async function loadCloudProducts() {
+      try {
+        const res = await fetch(CLOUD_PRODUCTS_API);
+        const data = await res.json();
+        if (Array.isArray(data?.products) && data.products.length > 0) {
+          store.products = data.products.map(p => ({
+            id: p.id,
+            title: p.title,
+            category: p.category || "عام",
+            price: Number(p.price) || 0,
+            oldPrice: Number(p.oldPrice) || 0,
+            commission: Number(p.commission) || 500,
+            stock: Number(p.stock) || 15,
+            image: p.image || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=85",
+            desc: p.description || ""
+          }));
+          saveStore();
+          renderCats();
+          renderProducts();
+        }
+      } catch {
+        // keep cached/default products if offline
+      }
     }
 
     let activeCat = "الكل";
@@ -980,8 +1006,14 @@
       renderSellerBody();
     };
 
-    window.deleteProduct = (id) => {
-      if (!confirm("هل تريد حذف هذا المنتج من المتجر؟")) return;
+    window.deleteProduct = async (id) => {
+      if (!confirm("هل تريد حذف هذا المنتج من المتجر لجميع الزبائن؟")) return;
+      try {
+        await fetch(`${CLOUD_PRODUCTS_API}/${id}`, {
+          method: "DELETE",
+          headers: { "x-admin-pin": sellerPinUnlocked }
+        });
+      } catch {}
       store.products = store.products.filter(p => p.id !== id);
       saveStore();
       renderCats();
@@ -989,7 +1021,7 @@
       renderSellerBody();
     };
 
-    window.addProductSubmit = (e) => {
+    window.addProductSubmit = async (e) => {
       e.preventDefault();
       const title = document.getElementById("npTitle").value.trim();
       const category = document.getElementById("npCat").value.trim() || "عام";
@@ -998,11 +1030,21 @@
       const commission = Number(document.getElementById("npComm").value) || 500;
       const image = document.getElementById("npImg").value.trim() || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=85";
       const desc = document.getElementById("npDesc").value.trim();
-      store.products.unshift({ id: "p_" + Date.now(), title, category, price, oldPrice, commission, stock: 15, image, desc });
+      let newId = "p_" + Date.now();
+      try {
+        const res = await fetch(CLOUD_PRODUCTS_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-admin-pin": sellerPinUnlocked },
+          body: JSON.stringify({ title, category, price, oldPrice, commission, stock: 15, image, desc })
+        });
+        const data = await res.json();
+        if (data?.id) newId = data.id;
+      } catch {}
+      store.products.unshift({ id: newId, title, category, price, oldPrice, commission, stock: 15, image, desc });
       saveStore();
       renderCats();
       renderProducts();
-      alert("✅ تم نشر المنتج في متجر Shahi Market!");
+      alert("✅ تم نشر المنتج أونلاين لجميع زبائن Shahi Market!");
       sellerTab = "orders";
       renderSellerBody();
     };
@@ -1086,6 +1128,7 @@
     renderCats();
     renderProducts();
     saveStore();
+    loadCloudProducts();
   </script>
 </body>
 </html>

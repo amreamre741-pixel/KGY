@@ -134,7 +134,7 @@ export default async function SalesPage() {
                             const digits = (s.customer?.phone || "").replace(/\D/g, "");
                             const intlPhone = digits.startsWith("0") ? `213${digits.slice(1)}` : digits;
                             const lines = s.items.map(
-                              (it) => `• ${it.part.nameAr} (${it.part.reference}) × ${it.quantity} = ${formatDA(Number(it.unitPrice) * it.quantity, lang)}`
+                              (it) => `• ${it.part?.nameAr ?? "قطعة"} (${it.part?.reference ?? ""}) × ${it.quantity} = ${formatDA(Number(it.unitPrice) * it.quantity, lang)}`
                             );
                             const msg = [
                               `🧾 فاتورة محل KGY لقطع الغيار`,

@@ -160,12 +160,13 @@
       cursor: pointer; font-family: inherit;
     }
     .ms-tab-btn.active { background: var(--ms-primary); color: #fff; border-color: var(--ms-primary); }
-    .ms-main { margin-top: 16px; display: flex; flex-direction: column; gap: 16px; }
-    .ms-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    @media (max-width: 640px) { .ms-kpi-grid { grid-template-columns: 1fr; } }
+    .ms-main { margin-top: 16px; display: flex; flex-direction: column; gap: 16px; min-width: 0; max-width: 100%; }
+    .ms-kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-width: 0; max-width: 100%; }
+    @media (max-width: 640px) { .ms-kpi-grid { grid-template-columns: minmax(0, 1fr); } }
     .ms-card {
       background: var(--ms-surface); border: 1px solid var(--ms-border);
       border-radius: var(--ms-radius); padding: 16px; box-shadow: var(--ms-shadow);
+      min-width: 0; max-width: 100%;
     }
     .ms-kpi-title {
       font-size: 12px; color: var(--ms-muted); margin-bottom: 6px;
@@ -179,27 +180,38 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
     }
     .ms-section-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
-    .ms-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 768px) { .ms-grid-2 { grid-template-columns: 1fr; } }
-    .ms-list { display: flex; flex-direction: column; gap: 10px; }
+    .ms-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-width: 0; max-width: 100%; }
+    @media (max-width: 768px) { .ms-grid-2 { grid-template-columns: minmax(0, 1fr); } }
+    .ms-grid-2 > *, .ms-kpi-grid > * { min-width: 0; max-width: 100%; }
+    .ms-list { display: flex; flex-direction: column; gap: 10px; min-width: 0; max-width: 100%; }
     .ms-tx-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 10px 12px; border-radius: 12px; background: var(--ms-surface-2);
-      border: 1px solid var(--ms-border);
+      border: 1px solid var(--ms-border); min-width: 0; max-width: 100%; overflow: hidden;
     }
-    .ms-tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .ms-tx-left { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; overflow: hidden; }
+    .ms-tx-left > div { flex: 1; min-width: 0; overflow: hidden; }
     .ms-tx-emoji {
       width: 38px; height: 38px; border-radius: 10px; background: #fff;
       border: 1px solid var(--ms-border); display: flex; align-items: center;
       justify-content: center; font-size: 18px; flex-shrink: 0;
     }
     .ms-tx-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ms-tx-meta { font-size: 12px; color: var(--ms-muted); }
-    .ms-tx-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .ms-tx-amount { font-size: 14px; font-weight: 700; }
+    .ms-tx-meta { font-size: 12px; color: var(--ms-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ms-tx-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .ms-tx-amount { font-size: 14px; font-weight: 700; white-space: nowrap; }
     .ms-icon-btn {
       background: transparent; border: none; color: var(--ms-muted);
       border-radius: 8px; padding: 4px 7px; cursor: pointer; font-size: 13px;
+    }
+    @media (max-width: 600px) {
+      .ms-tx-item { padding: 8px 9px; gap: 6px; }
+      .ms-tx-emoji { width: 32px; height: 32px; font-size: 15px; border-radius: 8px; }
+      .ms-tx-title { font-size: 13px; }
+      .ms-tx-meta { font-size: 11px; }
+      .ms-tx-right { gap: 3px; }
+      .ms-tx-amount { font-size: 13px; }
+      .ms-icon-btn { padding: 3px 5px; font-size: 12px; }
     }
     .ms-icon-btn:hover { background: #fee2e2; color: #b91c1c; }
     .ms-bar-row { display: flex; flex-direction: column; gap: 6px; }
@@ -680,7 +692,9 @@
       const expected = Number(getPocketWallet().balance) || 0;
       const diff = actual - expected;
       if (diff > 0) {
-        box.innerHTML = `<div style="color:#10b981;font-weight:900;font-size:15px">✅ مدخولك الحقيقي الصافي اليوم: +${fmt(diff)}</div><div style="font-size:11.5px;color:var(--muted);margin-top:3px">(${fmt(actual)} في جيبك − ${fmt(expected)} متوقع = ${fmt(diff)} مدخول حقيقي فقط بدون خربطة!)</div>`;
+        const pct = Number(state.autoSavePct) > 0 ? Number(state.autoSavePct) : 20;
+        const saveSuggest = Math.round(diff * (pct / 100));
+        box.innerHTML = `<div style="color:#10b981;font-weight:900;font-size:15px">✅ مدخولك الحقيقي الصافي اليوم: +${fmt(diff)}</div><div style="font-size:11.5px;color:var(--muted);margin-top:3px">(${fmt(actual)} في جيبك − ${fmt(expected)} متوقع = ${fmt(diff)} مدخول حقيقي فقط بدون خربطة!)</div><div style="margin-top:7px;padding:7px 10px;border-radius:10px;background:rgba(15,118,110,0.12);color:var(--ms-primary);font-size:12.5px;font-weight:800">🏦 كم أدخر اليوم (${pct}%): ${fmt(saveSuggest)} للحصالة · والباقي ${fmt(diff - saveSuggest)} للمصاريف</div>`;
       } else if (diff < 0) {
         box.innerHTML = `<div style="color:#f59e0b;font-weight:900;font-size:15px">⚠️ مصروف منسي (فرق جيب): −${fmt(Math.abs(diff))}</div><div style="font-size:11.5px;color:var(--muted);margin-top:3px">سيتم تسجيل ${fmt(Math.abs(diff))} كمصروف منسي لضبط حسابك بدقة 100%.</div>`;
       } else {
@@ -745,6 +759,37 @@
       }
 
       closeModal();
+      save();
+    };
+
+    window.saveTodayToBox = (amount) => {
+      const amt = Math.round(Number(amount) || 0);
+      if (amt <= 0) return;
+      const boxW = state.wallets.find(w => w.id === "w_box");
+      if (!boxW) return alert("لا توجد محفظة حصالة الادخار.");
+      const homeW = getHomeWallet();
+      const pocketW = getPocketWallet();
+      const src = (homeW && homeW.id !== boxW.id && (Number(homeW.balance) || 0) >= amt)
+        ? homeW
+        : (pocketW && pocketW.id !== boxW.id && (Number(pocketW.balance) || 0) >= amt)
+          ? pocketW
+          : (homeW && homeW.id !== boxW.id ? homeW : pocketW);
+      if (!src || src.id === boxW.id) return alert("لا توجد محفظة مصدر صالحة للتحويل.");
+      state.wallets = state.wallets.map(w => {
+        if (w.id === src.id) return { ...w, balance: (Number(w.balance) || 0) - amt };
+        if (w.id === boxW.id) return { ...w, balance: (Number(w.balance) || 0) + amt };
+        return w;
+      });
+      state.transactions.unshift({
+        id: uid("tx"),
+        type: "transfer",
+        amount: amt,
+        categoryId: "transfer",
+        walletId: src.id,
+        toWalletId: boxW.id,
+        note: "ادخار اليوم في الحصالة 🏦",
+        date: todayISO(),
+      });
       save();
     };
     window.toggleCurrency = () => { state.currencyMode = state.currencyMode === "dzd" ? "centime" : "dzd"; save(); };
@@ -1848,7 +1893,7 @@
           </section>
 
           <div class="ms-daily-tip">
-            <div>
+            <div style="flex:1;min-width:0">
               <div style="font-size:13px;font-weight:700;color:var(--ms-primary)">👷 ملخص العامل اليومي (اليوم)</div>
               <div style="font-size:12px;color:var(--ms-muted);margin-top:4px">
                 مدخول اليوم: <strong class="ms-num-income">${fmt(todayInc)}</strong> · مصروف اليوم: <strong class="ms-num-expense">${fmt(todayExp)}</strong>
@@ -1856,9 +1901,38 @@
               <div style="font-size:12px;color:var(--ms-muted);margin-top:2px">
                 أيام العمل هذا الشهر: <strong>${workDaysCount}</strong> · معدل يوم العمل: <strong>${fmt(avgPerWorkDay)}</strong>
               </div>
+              ${(() => {
+                const todayPct = Number(state.autoSavePct) > 0 ? Number(state.autoSavePct) : 20;
+                const todaySaveAmt = Math.round(todayInc * (todayPct / 100));
+                const savedTodayAlready = state.transactions
+                  .filter(t => t.date === today)
+                  .reduce((sum, t) => {
+                    if (t.type === "transfer" && t.toWalletId === "w_box") return sum + (Number(t.amount) || 0);
+                    if (t.type === "income" && Number(t.savedPart) > 0 && t.savedWalletId === "w_box") return sum + Number(t.savedPart);
+                    return sum;
+                  }, 0);
+                const remainingSave = Math.max(0, todaySaveAmt - savedTodayAlready);
+                if (todayInc > 0 && remainingSave > 0) {
+                  return `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(15,118,110,0.12);border:1px solid rgba(15,118,110,0.35);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                    <div style="font-size:12.5px;font-weight:800;color:var(--ms-primary)">
+                      🏦 كم أدخر اليوم (${todayPct}%): <span style="font-size:14px">${fmt(todaySaveAmt)}</span>
+                      ${savedTodayAlready > 0 ? `<div style="font-size:11px;font-weight:600;color:var(--ms-muted)">تم ادخار ${fmt(savedTodayAlready)} · متبقي ${fmt(remainingSave)}</div>` : ""}
+                    </div>
+                    <button class="ms-btn ms-btn-sm" onclick="saveTodayToBox(${remainingSave})">🏦 ضع ${fmt(remainingSave)} في الحصالة</button>
+                  </div>`;
+                }
+                if (todayInc > 0 && remainingSave === 0) {
+                  return `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--ms-income-soft);color:var(--ms-income);font-size:12px;font-weight:700">
+                    ✅ أحسنت! ادخرت اليوم ${fmt(savedTodayAlready)} في الحصالة (هدفك ${todayPct}% = ${fmt(todaySaveAmt)})
+                  </div>`;
+                }
+                return `<div style="margin-top:7px;font-size:11.5px;color:var(--ms-primary);font-weight:600">
+                  🏦 كم أدخر اليوم (${todayPct}%): سيظهر المبلغ المقترح تلقائياً فور تسجيل مدخول اليوم أو تسوية الجيب.
+                </div>`;
+              })()}
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <span style="font-size:12px;font-weight:600;color:var(--ms-muted)">🏦 ادخار تلقائي:</span>
+              <span style="font-size:12px;font-weight:600;color:var(--ms-muted)">🏦 نسبة الادخار:</span>
               <select class="ms-select" style="width:auto;padding:5px 10px;font-size:12px" onchange="setAutoSavePct(this.value)">
                 ${[0, 10, 15, 20, 25, 30, 40].map(p => `<option value="${p}" ${(state.autoSavePct || 0) === p ? "selected" : ""}>${p === 0 ? "إيقاف (0%)" : p + "%"}</option>`).join("")}
               </select>

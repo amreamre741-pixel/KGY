@@ -1,4 +1,4 @@
-const CACHE_NAME = "mizaniya-offline-v18";
+const CACHE_NAME = "mizaniya-offline-v19";
 const ASSETS = [
   "/masrouf",
   "/mizaniya.html",

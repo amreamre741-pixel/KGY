@@ -59,7 +59,8 @@ export async function applyAuditAdjustments(storeId: string, items: AuditItemInp
           userId: user.id,
           type: "ADJUST",
           quantity: diff,
-          reason,
+          after: counted,
+          note: reason,
         },
       });
       adjustedCount++;

@@ -75,12 +75,13 @@
       background: linear-gradient(135deg, rgba(15, 118, 110, 0.12), rgba(15, 42, 68, 0.08));
       border: 1px solid var(--ms-primary);
       border-radius: var(--ms-radius);
-      padding: 14px 16px;
+      padding: 13px 14px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
     }
     .ms-header {
       background: linear-gradient(135deg, #0f2a44 0%, #0f766e 100%);
@@ -1897,12 +1898,12 @@
           </section>
 
           <div class="ms-daily-tip">
-            <div style="flex:1;min-width:0">
-              <div style="font-size:13px;font-weight:700;color:var(--ms-primary)">👷 ملخص العامل اليومي (اليوم)</div>
-              <div style="font-size:12px;color:var(--ms-muted);margin-top:4px">
+            <div style="width:100%;min-width:0">
+              <div style="font-size:13.5px;font-weight:700;color:var(--ms-primary)">👷 ملخص العامل اليومي (اليوم)</div>
+              <div style="font-size:12px;color:var(--ms-muted);margin-top:4px;line-height:1.6">
                 مدخول اليوم: <strong class="ms-num-income">${fmt(todayInc)}</strong> · مصروف اليوم: <strong class="ms-num-expense">${fmt(todayExp)}</strong>
               </div>
-              <div style="font-size:12px;color:var(--ms-muted);margin-top:2px">
+              <div style="font-size:12px;color:var(--ms-muted);margin-top:2px;line-height:1.6">
                 أيام العمل هذا الشهر: <strong>${workDaysCount}</strong> · معدل يوم العمل: <strong>${fmt(avgPerWorkDay)}</strong>
               </div>
               ${(() => {
@@ -1919,14 +1920,14 @@
                   }, 0);
                 const remainingSave = Math.max(0, todaySaveAmt - savedTodayAlready);
                 if (todayInc > 0 && todayNet <= 0) {
-                  return `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--ms-warn-soft);color:var(--ms-warn);font-size:12px;font-weight:700">
+                  return `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--ms-warn-soft);color:var(--ms-warn);font-size:12px;font-weight:700;line-height:1.5">
                     ⚠️ مصروف اليوم (${fmt(todayExp)}) تجاوز أو ساوى مدخول اليوم (${fmt(todayInc)}) — لا يوجد فائض للادخار اليوم.
                   </div>`;
                 }
                 if (todayInc > 0 && remainingSave > 0) {
                   const leftAfterSave = Math.max(0, todayNet - todaySaveAmt);
-                  return `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(15,118,110,0.12);border:1px solid rgba(15,118,110,0.35);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                    <div style="font-size:12.5px;font-weight:800;color:var(--ms-primary)">
+                  return `<div style="margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(15,118,110,0.12);border:1px solid rgba(15,118,110,0.35);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                    <div style="font-size:12.5px;font-weight:800;color:var(--ms-primary);line-height:1.5">
                       🏦 كم أدخر اليوم (${todayPct}% من المدخول): <span style="font-size:14px">${fmt(todaySaveAmt)}</span>
                       <div style="font-size:11px;font-weight:600;color:var(--ms-muted)">الباقي في يدك اليوم ${fmt(todayNet)} ← بعد الادخار يبقى ${fmt(leftAfterSave)}${savedTodayAlready > 0 ? ` · تم ادخار ${fmt(savedTodayAlready)}` : ""}</div>
                     </div>
@@ -1934,20 +1935,22 @@
                   </div>`;
                 }
                 if (todayInc > 0 && remainingSave === 0) {
-                  return `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--ms-income-soft);color:var(--ms-income);font-size:12px;font-weight:700">
+                  return `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--ms-income-soft);color:var(--ms-income);font-size:12px;font-weight:700;line-height:1.5">
                     ✅ أحسنت! ادخرت اليوم ${fmt(savedTodayAlready)} في الحصالة (هدفك ${todayPct}% = ${fmt(todaySaveAmt)})
                   </div>`;
                 }
-                return `<div style="margin-top:7px;font-size:11.5px;color:var(--ms-primary);font-weight:600">
+                return `<div style="margin-top:7px;font-size:12px;color:var(--ms-primary);font-weight:600;line-height:1.5">
                   🏦 كم أدخر اليوم (${todayPct}%): سيظهر المبلغ المقترح تلقائياً فور تسجيل مدخول اليوم أو تسوية الجيب.
                 </div>`;
               })()}
             </div>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <span style="font-size:12px;font-weight:600;color:var(--ms-muted)">🏦 نسبة الادخار:</span>
-              <select class="ms-select" style="width:auto;padding:5px 10px;font-size:12px" onchange="setAutoSavePct(this.value)">
-                ${[0, 10, 15, 20, 25, 30, 40].map(p => `<option value="${p}" ${(state.autoSavePct || 0) === p ? "selected" : ""}>${p === 0 ? "إيقاف (0%)" : p + "%"}</option>`).join("")}
-              </select>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed var(--ms-border)">
+              <div style="display:flex;align-items:center;gap:6px">
+                <span style="font-size:12px;font-weight:600;color:var(--ms-muted)">🏦 نسبة الادخار:</span>
+                <select class="ms-select" style="width:auto;padding:5px 10px;font-size:12px" onchange="setAutoSavePct(this.value)">
+                  ${[0, 10, 15, 20, 25, 30, 40].map(p => `<option value="${p}" ${(state.autoSavePct || 0) === p ? "selected" : ""}>${p === 0 ? "إيقاف (0%)" : p + "%"}</option>`).join("")}
+                </select>
+              </div>
               <button class="${state.noWorkDate === today ? "ms-btn" : "ms-btn-outline"} ms-btn-sm" onclick="toggleNoWorkToday()">
                 ${state.noWorkDate === today ? "✓ وضع يوم بدون عمل مفعّل" : "🧘 يوم بدون عمل"}
               </button>

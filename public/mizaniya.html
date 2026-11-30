@@ -421,7 +421,8 @@
       const t = todayISO();
       return {
         wallets: [
-          { id: "w_cash", name: "كاش (المنزل / الجيب)", emoji: "💵", balance: 18500 },
+          { id: "w_cash", name: "خزنة البيت (كاش)", emoji: "🏠", balance: 18500 },
+          { id: "w_pocket", name: "الجيب اليومي", emoji: "👖", balance: 0 },
           { id: "w_ccp", name: "CCP / بريدي موب", emoji: "💳", balance: 45000 },
           { id: "w_box", name: "حصالة الادخار (شحيحة)", emoji: "🏦", balance: 30000 },
         ],
@@ -481,8 +482,16 @@
       const seenTxIds = new Set();
       st.wallets = (Array.isArray(st.wallets) && st.wallets.length > 0 ? st.wallets : defaultState().wallets).map(w => ({
         ...w,
+        name: w.id === "w_cash" && w.name === "كاش (المنزل / الجيب)" ? "خزنة البيت (كاش)" : w.name,
+        emoji: w.id === "w_cash" && w.emoji === "💵" ? "🏠" : w.emoji,
         balance: Number.isFinite(Number(w.balance)) ? Number(w.balance) : 0,
       }));
+      if (!st.wallets.some(w => w.id === "w_pocket")) {
+        const cashIdx = st.wallets.findIndex(w => w.id === "w_cash");
+        const pocketWallet = { id: "w_pocket", name: "الجيب اليومي", emoji: "👖", balance: 0 };
+        if (cashIdx >= 0) st.wallets.splice(cashIdx + 1, 0, pocketWallet);
+        else st.wallets.unshift(pocketWallet);
+      }
       st.transactions = (Array.isArray(st.transactions) ? st.transactions : []).map(t => {
         let id = t.id || uid("tx");
         if (seenTxIds.has(id)) id = uid("tx");
@@ -544,6 +553,178 @@
     window.setTab = (t) => { activeTab = t; render(); };
     window.setDashView = (v) => { dashView = v; render(); };
     window.changeMonth = (d) => { monthKey = shiftMonth(monthKey, d); render(); };
+
+    // --- Home Safe <-> Daily Pocket Cash Reconciliation (Zero Confusion!) ---
+    function getHomeWallet() {
+      return state.wallets.find(w => w.id === "w_cash") || state.wallets[0];
+    }
+    function getPocketWallet() {
+      return state.wallets.find(w => w.id === "w_pocket") || state.wallets[1] || state.wallets[0];
+    }
+
+    window.openPocketTakeModal = () => {
+      const homeW = getHomeWallet();
+      const pocketW = getPocketWallet();
+      openModal(`
+        <div class="ms-modal-head">
+          <h3>🏠 ⬅️ 👖 أخذت نقوداً من البيت لجيبي</h3>
+          <button class="ms-icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.6">
+          هذا المبلغ يُنقل من <strong>${homeW.emoji} ${homeW.name}</strong> (${fmt(homeW.balance)}) إلى <strong>${pocketW.emoji} ${pocketW.name}</strong> (${fmt(pocketW.balance)}) <strong>دون أن يُحسب مدخولاً جديداً أو مصروفاً!</strong>
+        </p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+          ${[500, 1000, 2000, 3000, 5000].map(v => `
+            <button type="button" class="ms-pill-btn" style="font-weight:800" onclick="document.getElementById('pocketTakeAmt').value=${v}">${fmt(v)}</button>
+          `).join("")}
+        </div>
+        <form onsubmit="submitPocketTake(event)">
+          <label class="ms-label">المبلغ الذي أخذته معك قبل الخروج (دج)</label>
+          <input id="pocketTakeAmt" type="number" min="1" step="any" class="ms-input" placeholder="مثال: 3000" required autofocus />
+          <label class="ms-label" style="margin-top:8px">ملاحظة (اختياري)</label>
+          <input id="pocketTakeNote" type="text" class="ms-input" placeholder="مثال: أخذتها من البيت قبل الخروج للعمل" />
+          <button type="submit" class="ms-btn-primary" style="width:100%;margin-top:14px">✅ نقل المبلغ إلى جيبي الآن</button>
+        </form>
+      `);
+    };
+
+    window.submitPocketTake = (e) => {
+      e.preventDefault();
+      const amount = Math.abs(Number(document.getElementById("pocketTakeAmt").value) || 0);
+      const note = (document.getElementById("pocketTakeNote").value || "").trim() || "سحب من خزنة البيت للجيب (قبل الخروج)";
+      if (amount <= 0) return;
+      const homeW = getHomeWallet();
+      const pocketW = getPocketWallet();
+      if (!homeW || !pocketW || homeW.id === pocketW.id) return;
+
+      state.wallets = state.wallets.map(w => {
+        if (w.id === homeW.id) return { ...w, balance: (Number(w.balance) || 0) - amount };
+        if (w.id === pocketW.id) return { ...w, balance: (Number(w.balance) || 0) + amount };
+        return w;
+      });
+      state.transactions.unshift({
+        id: uid("tx"),
+        type: "transfer",
+        amount,
+        categoryId: "other",
+        walletId: homeW.id,
+        toWalletId: pocketW.id,
+        note,
+        date: todayISO(),
+      });
+      closeModal();
+      save();
+    };
+
+    window.openPocketSettleModal = () => {
+      const homeW = getHomeWallet();
+      const pocketW = getPocketWallet();
+      const expected = Number(pocketW.balance) || 0;
+      openModal(`
+        <div class="ms-modal-head">
+          <h3>🧮 تسوية الجيب (الرجوع للبيت)</h3>
+          <button class="ms-icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div style="background:rgba(16,185,129,0.09);border:1px solid rgba(16,185,129,0.3);border-radius:14px;padding:11px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.65">
+          <div>👖 المتوقع في جيبك الآن (مال البيت − مصاريفك): <strong style="color:var(--primary)">${fmt(expected)}</strong></div>
+          <div style="color:var(--muted);font-size:11.5px;margin-top:2px">
+            سواء أخذت مالاً من البيت أو خرجت بـ 0 دج ونسيت كم كان في جيبك — عدّ ما في جيبك الآن واكتبه هنا وسنحسب مدخولك الحقيقي الصافي تلقائياً!
+          </div>
+        </div>
+        <form onsubmit="submitPocketSettle(event)">
+          <label class="ms-label">كم وجدت في جيبك الآن فعلياً؟ (دج)</label>
+          <input id="pocketActualAmt" type="number" min="0" step="any" class="ms-input" placeholder="مثال: 6300" oninput="updatePocketSettlePreview()" required autofocus />
+          <div id="pocketSettlePreview" style="margin-top:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px dashed var(--border);font-size:13px;text-align:center;color:var(--muted)">
+            اكتب المبلغ الموجود في جيبك الآن لحساب مدخولك الحقيقي تلقائياً...
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;cursor:pointer">
+            <input id="pocketReturnHome" type="checkbox" checked style="width:18px;height:18px" />
+            <span>📥 أرجع كل نقود الجيب إلى <strong>${homeW.emoji} ${homeW.name}</strong> ليصبح جيبي 0 ليوم جديد</span>
+          </label>
+          <button type="submit" class="ms-btn-primary" style="width:100%;margin-top:14px">✅ اعتماد التسوية وحفظ المدخول الصافي</button>
+        </form>
+      `);
+    };
+
+    window.updatePocketSettlePreview = () => {
+      const box = document.getElementById("pocketSettlePreview");
+      const raw = document.getElementById("pocketActualAmt")?.value;
+      if (!box) return;
+      if (raw === "" || raw === null || raw === undefined) {
+        box.innerHTML = "اكتب المبلغ الموجود في جيبك الآن لحساب مدخولك الحقيقي تلقائياً...";
+        return;
+      }
+      const actual = Math.max(0, Number(raw) || 0);
+      const expected = Number(getPocketWallet().balance) || 0;
+      const diff = actual - expected;
+      if (diff > 0) {
+        box.innerHTML = `<div style="color:#10b981;font-weight:900;font-size:15px">✅ مدخولك الحقيقي الصافي اليوم: +${fmt(diff)}</div><div style="font-size:11.5px;color:var(--muted);margin-top:3px">(${fmt(actual)} في جيبك − ${fmt(expected)} متوقع = ${fmt(diff)} مدخول حقيقي فقط بدون خربطة!)</div>`;
+      } else if (diff < 0) {
+        box.innerHTML = `<div style="color:#f59e0b;font-weight:900;font-size:15px">⚠️ مصروف منسي (فرق جيب): −${fmt(Math.abs(diff))}</div><div style="font-size:11.5px;color:var(--muted);margin-top:3px">سيتم تسجيل ${fmt(Math.abs(diff))} كمصروف منسي لضبط حسابك بدقة 100%.</div>`;
+      } else {
+        box.innerHTML = `<div style="color:#38bdf8;font-weight:900;font-size:15px">✨ حسابك مضبوط 100% — لا يوجد أي فرق!</div>`;
+      }
+    };
+
+    window.submitPocketSettle = (e) => {
+      e.preventDefault();
+      const actual = Math.max(0, Number(document.getElementById("pocketActualAmt").value) || 0);
+      const returnHome = Boolean(document.getElementById("pocketReturnHome")?.checked);
+      const homeW = getHomeWallet();
+      const pocketW = getPocketWallet();
+      const expected = Number(pocketW.balance) || 0;
+      const diff = actual - expected;
+
+      if (diff > 0) {
+        state.wallets = state.wallets.map(w =>
+          w.id === pocketW.id ? { ...w, balance: (Number(w.balance) || 0) + diff } : w
+        );
+        state.transactions.unshift({
+          id: uid("tx"),
+          type: "income",
+          amount: diff,
+          categoryId: "salary",
+          walletId: pocketW.id,
+          note: "مدخول حقيقي (تسوية الجيب عند الرجوع للبيت)",
+          date: todayISO(),
+        });
+      } else if (diff < 0) {
+        const miss = Math.abs(diff);
+        state.wallets = state.wallets.map(w =>
+          w.id === pocketW.id ? { ...w, balance: (Number(w.balance) || 0) - miss } : w
+        );
+        state.transactions.unshift({
+          id: uid("tx"),
+          type: "expense",
+          amount: miss,
+          categoryId: "other",
+          walletId: pocketW.id,
+          note: "مصروف منسي (تسوية الجيب)",
+          date: todayISO(),
+        });
+      }
+
+      if (returnHome && actual > 0 && homeW && pocketW && homeW.id !== pocketW.id) {
+        state.wallets = state.wallets.map(w => {
+          if (w.id === pocketW.id) return { ...w, balance: (Number(w.balance) || 0) - actual };
+          if (w.id === homeW.id) return { ...w, balance: (Number(w.balance) || 0) + actual };
+          return w;
+        });
+        state.transactions.unshift({
+          id: uid("tx"),
+          type: "transfer",
+          amount: actual,
+          categoryId: "other",
+          walletId: pocketW.id,
+          toWalletId: homeW.id,
+          note: "إرجاع نقود الجيب إلى خزنة البيت",
+          date: todayISO(),
+        });
+      }
+
+      closeModal();
+      save();
+    };
     window.toggleCurrency = () => { state.currencyMode = state.currencyMode === "dzd" ? "centime" : "dzd"; save(); };
     window.toggleDarkMode = () => { state.darkMode = !state.darkMode; save(); };
     window.togglePrivacy = () => { state.hideAmounts = !state.hideAmounts; save(); };
@@ -695,7 +876,8 @@
       selectedSubItems = [];
       const title = type === "expense" ? "تسجيل مصروف جديد" : type === "income" ? "تسجيل مدخول جديد" : "تحويل بين المحافظ";
       const cats = type === "expense" ? EXP_CATS : INC_CATS;
-      const wOpts = state.wallets.map(w => `<option value="${w.id}">${w.emoji} ${w.name}</option>`).join("");
+      const defaultWalletId = type === "expense" && state.wallets.some(w => w.id === "w_pocket") ? "w_pocket" : (state.wallets[0]?.id || "");
+      const wOpts = state.wallets.map(w => `<option value="${w.id}" ${w.id === defaultWalletId ? "selected" : ""}>${w.emoji} ${w.name}</option>`).join("");
       const wOpts2 = state.wallets.map((w, i) => `<option value="${w.id}" ${i === 1 ? "selected" : ""}>${w.emoji} ${w.name}</option>`).join("");
       const pct = state.autoSavePct || 0;
       const boxWallet = state.wallets.find(w => w.id === "w_box") || state.wallets[state.wallets.length - 1];
@@ -2099,12 +2281,22 @@
               <div>
                 <div class="ms-balance-label">الرصيد الإجمالي في كل المحافظ</div>
                 <div class="ms-balance-value">${fmt(totalBalance)}</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+                  <span style="background:rgba(255,255,255,0.14);padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700">
+                    🏠 البيت: ${fmt(getHomeWallet()?.balance || 0)}
+                  </span>
+                  <span style="background:rgba(245,198,92,0.22);border:1px solid rgba(245,198,92,0.45);padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;color:#fde68a">
+                    👖 جيبي الآن: ${fmt(getPocketWallet()?.balance || 0)}
+                  </span>
+                </div>
               </div>
               <div class="ms-quick-actions">
                 <button class="ms-action-btn ms-action-expense" onclick="openTxModal('expense')">− مصروف</button>
                 <button class="ms-action-btn ms-action-income" onclick="openTxModal('income')">+ مدخول</button>
+                <button class="ms-action-btn ms-action-transfer" onclick="openPocketTakeModal()">🏠⬅️👖 سحب للجيب</button>
+                <button class="ms-action-btn ms-action-income" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b0d14" onclick="openPocketSettleModal()">🧮 تسوية الجيب</button>
                 <button class="ms-action-btn ms-action-transfer" onclick="openTxModal('transfer')">⇄ تحويل</button>
-                <button class="ms-action-btn ms-action-transfer" onclick="openCanIBuyModal()">🧮 هل أشتري؟</button>
+                <button class="ms-action-btn ms-action-transfer" onclick="openCanIBuyModal()">🤔 هل أشتري؟</button>
                 <button class="ms-action-btn ms-action-transfer" onclick="startVoiceEntry()">🎙️ صوتي</button>
               </div>
             </div>
